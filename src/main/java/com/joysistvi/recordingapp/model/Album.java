@@ -33,6 +33,13 @@ public class Album {
         this.archived = archived;
     }
 
+    public Album(int id, String trim, int year, int artistId, Object o) {
+    }
+
+    public Album() {
+
+    }
+
     public int getId() {
         return id;
     }

@@ -1,49 +1,35 @@
 package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.Song;
-import com.joysistvi.recordingapp.repository.AlbumRepository;
 import com.joysistvi.recordingapp.repository.SongRepository;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class SongServiceImpl implements SongService {
-    private final SongRepository songs;
-    private final AlbumRepository albums;
-    public SongServiceImpl(SongRepository songs, AlbumRepository albums) { this.songs=songs; this.albums=albums; }
-    private boolean validText(String value, String label) {
-        if(value==null || value.trim().isEmpty()) { System.out.println("Validation Error: " + label + " cannot be blank."); return false; }
-        return true;
+    private final SongRepository songRepository;
+
+    public SongServiceImpl(SongRepository songRepository) {
+        this.songRepository = songRepository;
     }
-    private boolean validAlbum(int albumId) {
-        if(albumId<=0) { System.out.println("Validation Error: Album ID must be greater than 0."); return false; }
-        if(albums.findById(albumId)==null) { System.out.println("Validation Error: Selected active album does not exist."); return false; }
-        return true;
-    }
+
     @Override
     public List<Song> getAllActiveSongs() {
-        return songs.findAllActive();
+        return songRepository.findAllActive();
     }
 
     @Override
     public List<Song> getAllArchivedSongs() {
-        return songs.findAllArchived();
-    }
-
-    @Override
-    public Song getSongById(int id) {
-        if (id <= 0) {
-            System.out.println("Validation Error: Song ID must be positive.");
-            return null;
-        }
-        return songs.findById(id);
+        return songRepository.findAllArchived();
     }
 
     @Override
     public boolean createSong(String title, String genre, String length, int albumId) {
-        if (!validText(title, "Song title") || !validText(genre, "Genre") || !validText(length, "Length") || !validAlbum(albumId)) {
+        if (!isValidSongInput(title, genre, length, albumId)) {
             return false;
         }
-        return songs.save(new Song(title.trim(), genre.trim(), length.trim(), albumId));
+        return songRepository.save(new Song(0, title.trim(), genre.trim(), length.trim(), albumId, null));
     }
 
     @Override
@@ -52,12 +38,10 @@ public class SongServiceImpl implements SongService {
             System.out.println("Validation Error: Song ID must be positive.");
             return false;
         }
-        if (!validText(title, "Song title") || !validText(genre, "Genre") || !validText(length, "Length") || !validAlbum(albumId)) {
+        if (!isValidSongInput(title, genre, length, albumId)) {
             return false;
         }
-        Song s = new Song(title.trim(), genre.trim(), length.trim(), albumId);
-        s.setId(id);
-        return songs.update(s);
+        return songRepository.update(new Song(id, title.trim(), genre.trim(), length.trim(), albumId, null));
     }
 
     @Override
@@ -66,7 +50,7 @@ public class SongServiceImpl implements SongService {
             System.out.println("Validation Error: Song ID must be positive.");
             return false;
         }
-        return songs.deleteById(id);
+        return songRepository.deleteById(id);
     }
 
     @Override
@@ -75,7 +59,7 @@ public class SongServiceImpl implements SongService {
             System.out.println("Validation Error: Song ID must be positive.");
             return false;
         }
-        return songs.archiveById(id);
+        return songRepository.archiveById(id);
     }
 
     @Override
@@ -84,14 +68,50 @@ public class SongServiceImpl implements SongService {
             System.out.println("Validation Error: Song ID must be positive.");
             return false;
         }
-        return songs.restoreById(id);
+        return songRepository.restoreById(id);
     }
 
     @Override
     public List<Song> searchSongs(String keyword) {
-        if (!validText(keyword, "Search keyword")) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            System.out.println("Validation Error: Search keyword cannot be blank.");
             return new ArrayList<>();
         }
-        return songs.searchByTitle(keyword.trim());
+
+        List<Song> results = songRepository.searchByTitle(keyword.trim());
+        if (results != null) {
+            return results;
+        } else {
+            return new ArrayList<>();
+        }
+    }
+
+    // Sa SongServiceImpl
+    @Override
+    public Song findById(int id) {
+        if (id <= 0) {
+            return null;
+        }
+        return songRepository.findById(id);
+    }
+
+    private boolean isValidSongInput(String title, String genre, String length, int albumId) {
+        if (title == null || title.trim().isEmpty()) {
+            System.out.println("Validation Error: Song title cannot be blank.");
+            return false;
+        }
+        if (genre == null || genre.trim().isEmpty()) {
+            System.out.println("Validation Error: Genre cannot be blank.");
+            return false;
+        }
+        if (length == null || length.trim().isEmpty()) {
+            System.out.println("Validation Error: Song length cannot be blank.");
+            return false;
+        }
+        if (albumId <= 0) {
+            System.out.println("Validation Error: Album ID must be positive.");
+            return false;
+        }
+        return true;
     }
 }

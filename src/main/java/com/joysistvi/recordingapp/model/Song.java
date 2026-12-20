@@ -26,6 +26,13 @@ public class Song {
         this.archived = archived;
     }
 
+    public Song(int i, String trim, String trim1, String trim2, int albumId, Object o) {
+    }
+
+    public Song() {
+
+    }
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getTitle() { return title; }

@@ -1,6 +1,6 @@
 package com.joysistvi.recordingapp.service;
-import com.joysistvi.recordingapp.model.Album;
 
+import com.joysistvi.recordingapp.model.Album;
 import java.util.List;
 
 public interface AlbumService {
@@ -12,6 +12,5 @@ public interface AlbumService {
     boolean archiveAlbum(int id);
     boolean restoreAlbum(int id);
     List<Album> searchAlbums(String keyword);
-    Album getAlbumById(int id);
-
+    Album findById(int id);
 }

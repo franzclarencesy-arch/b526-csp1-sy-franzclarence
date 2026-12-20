@@ -2,18 +2,14 @@ package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.Album;
 import com.joysistvi.recordingapp.repository.AlbumRepository;
-import com.joysistvi.recordingapp.repository.ArtistRepository;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class AlbumServiceImpl implements AlbumService {
     private final AlbumRepository albumRepository;
-    private final ArtistRepository artistRepository;
 
-    public AlbumServiceImpl(AlbumRepository albumRepository, ArtistRepository artistRepository) {
+    public AlbumServiceImpl(AlbumRepository albumRepository) {
         this.albumRepository = albumRepository;
-        this.artistRepository = artistRepository;
     }
 
     @Override
@@ -28,13 +24,10 @@ public class AlbumServiceImpl implements AlbumService {
 
     @Override
     public boolean createAlbum(String name, int year, int artistId) {
-        if (name == null || name.trim().isEmpty()) {
-            System.out.println("Validation Error: Album name cannot be blank.");
+        if (!isValidAlbumInput(name, year, artistId)) {
             return false;
         }
-        if(year<1900||year>2100){System.out.println("Validation Error: Year must be between 1900 and 2100.");return false;}
-        if(artistId<=0||artistRepository.findById(artistId)==null){System.out.println("Validation Error: Select an existing active artist.");return false;}
-        return albumRepository.save(new Album(name.trim(),year,artistId));
+        return albumRepository.save(new Album(name.trim(), year, artistId));
     }
 
     @Override
@@ -43,14 +36,11 @@ public class AlbumServiceImpl implements AlbumService {
             System.out.println("Validation Error: Album ID must be greater than 0.");
             return false;
         }
-        if (name == null || name.trim().isEmpty()) {
-            System.out.println("Validation Error: Album name cannot be blank.");
+        if (!isValidAlbumInput(name, year, artistId)) {
             return false;
         }
-        if(year<1900||year>2100){System.out.println("Validation Error: Year must be between 1900 and 2100.");return false;}
-        if(artistId<=0||artistRepository.findById(artistId)==null){System.out.println("Validation Error: Select an existing active artist.");return false;}
-        Album updated = new Album(name.trim(),year,artistId); updated.setId(id);
-        return albumRepository.update(updated);
+        Album album = new Album(id, name.trim(), year, artistId, null);
+        return albumRepository.update(album);
     }
 
     @Override
@@ -86,17 +76,33 @@ public class AlbumServiceImpl implements AlbumService {
             System.out.println("Validation Error: Search keyword cannot be blank.");
             return new ArrayList<>();
         }
-        return albumRepository.searchByName(keyword.trim());
+
+        List<Album> results = albumRepository.searchByName(keyword.trim());
+        return results != null ? results : new ArrayList<>();
     }
 
+    // Sa AlbumServiceImpl
     @Override
-    public Album getAlbumById(int id) {
-
+    public Album findById(int id) {
         if (id <= 0) {
-            System.out.println("Validation Error: Album Id must be greater than 0");
             return null;
         }
-
         return albumRepository.findById(id);
+    }
+
+    private boolean isValidAlbumInput(String name, int year, int artistId) {
+        if (name == null || name.trim().isEmpty()) {
+            System.out.println("Validation Error: Album name cannot be blank.");
+            return false;
+        }
+        if (year < 1900 || year > 2100) {
+            System.out.println("Validation Error: Release year must be between 1900 and 2100.");
+            return false;
+        }
+        if (artistId <= 0) {
+            System.out.println("Validation Error: Artist ID must be greater than 0.");
+            return false;
+        }
+        return true;
     }
 }

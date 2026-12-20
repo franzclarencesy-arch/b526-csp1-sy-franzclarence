@@ -1,7 +1,7 @@
 package com.joysistvi.recordingapp.repository;
+
 import com.joysistvi.recordingapp.config.DbConnection;
 import com.joysistvi.recordingapp.model.Album;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,7 +19,11 @@ public class AlbumRepositoryImpl implements AlbumRepository {
     @Override
     public List<Album> findAllActive() {
         List<Album> albums = new ArrayList<>();
-        String query = "SELECT a.id,a.name,a.year,a.artist_id,ar.name AS artist_name,a.is_archived FROM albums a JOIN artists ar ON a.artist_id=ar.id WHERE a.is_archived = 0 ORDER BY a.id ASC";
+        String query = "SELECT a.id, a.name, a.year, a.artist_id, ar.name AS artist_name " +
+                "FROM albums a " +
+                "JOIN artists ar ON a.artist_id = ar.id " +
+                "WHERE a.is_archived = 0 " +
+                "ORDER BY a.id ASC";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query);
@@ -28,7 +32,10 @@ public class AlbumRepositoryImpl implements AlbumRepository {
             while (rs.next()) {
                 albums.add(new Album(
                         rs.getInt("id"),
-                        rs.getString("name"), rs.getInt("year"), rs.getInt("artist_id"), rs.getString("artist_name"), rs.getBoolean("is_archived")
+                        rs.getString("name"),
+                        rs.getInt("year"),
+                        rs.getInt("artist_id"),
+                        rs.getString("artist_name")
                 ));
             }
         } catch (SQLException e) {
@@ -40,7 +47,11 @@ public class AlbumRepositoryImpl implements AlbumRepository {
     @Override
     public List<Album> findAllArchived() {
         List<Album> albums = new ArrayList<>();
-        String query = "SELECT a.id,a.name,a.year,a.artist_id,ar.name AS artist_name,a.is_archived FROM albums a JOIN artists ar ON a.artist_id=ar.id WHERE a.is_archived = 1 ORDER BY a.id ASC";
+        String query = "SELECT a.id, a.name, a.year, a.artist_id, ar.name AS artist_name " +
+                "FROM albums a " +
+                "JOIN artists ar ON a.artist_id = ar.id " +
+                "WHERE a.is_archived = 1 " +
+                "ORDER BY a.id ASC";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query);
@@ -49,7 +60,10 @@ public class AlbumRepositoryImpl implements AlbumRepository {
             while (rs.next()) {
                 albums.add(new Album(
                         rs.getInt("id"),
-                        rs.getString("name"), rs.getInt("year"), rs.getInt("artist_id"), rs.getString("artist_name"), rs.getBoolean("is_archived")
+                        rs.getString("name"),
+                        rs.getInt("year"),
+                        rs.getInt("artist_id"),
+                        rs.getString("artist_name")
                 ));
             }
         } catch (SQLException e) {
@@ -59,14 +73,15 @@ public class AlbumRepositoryImpl implements AlbumRepository {
     }
 
     @Override
-    public boolean save(Album albums) {
-        String query = "INSERT INTO albums (name,year,artist_id) VALUES (?,?,?)";
+    public boolean save(Album album) {
+        String query = "INSERT INTO albums (name, year, artist_id) VALUES (?, ?, ?)";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
 
-            prep.setString(1, albums.getName());
-            prep.setInt(2, albums.getYear()); prep.setInt(3, albums.getArtistId());
+            prep.setString(1, album.getName());
+            prep.setInt(2, album.getYear());
+            prep.setInt(3, album.getArtistId());
             return prep.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Repository Error (save): " + e.getMessage());
@@ -75,14 +90,16 @@ public class AlbumRepositoryImpl implements AlbumRepository {
     }
 
     @Override
-    public boolean update(Album albums) {
-        String query = "UPDATE albums SET name = ?,year=?,artist_id=? WHERE id = ? AND is_archived=0";
+    public boolean update(Album album) {
+        String query = "UPDATE albums SET name = ?, year = ?, artist_id = ? WHERE id = ?";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
 
-            prep.setString(1, albums.getName());
-            prep.setInt(2, albums.getYear()); prep.setInt(3, albums.getArtistId()); prep.setInt(4, albums.getId());
+            prep.setString(1, album.getName());
+            prep.setInt(2, album.getYear());
+            prep.setInt(3, album.getArtistId());
+            prep.setInt(4, album.getId());
             return prep.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Repository Error (update): " + e.getMessage());
@@ -138,7 +155,11 @@ public class AlbumRepositoryImpl implements AlbumRepository {
     @Override
     public List<Album> searchByName(String keyword) {
         List<Album> albums = new ArrayList<>();
-        String query = "SELECT a.id,a.name,a.year,a.artist_id,ar.name AS artist_name,a.is_archived FROM albums a JOIN artists ar ON a.artist_id=ar.id WHERE a.is_archived=0 AND a.name LIKE ? ORDER BY a.id";
+        String query = "SELECT a.id, a.name, a.year, a.artist_id, ar.name AS artist_name " +
+                "FROM albums a " +
+                "JOIN artists ar ON a.artist_id = ar.id " +
+                "WHERE a.is_archived = 0 AND a.name LIKE ? " +
+                "ORDER BY a.id ASC";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -149,7 +170,10 @@ public class AlbumRepositoryImpl implements AlbumRepository {
                 while (rs.next()) {
                     albums.add(new Album(
                             rs.getInt("id"),
-                            rs.getString("name"), rs.getInt("year"), rs.getInt("artist_id"), rs.getString("artist_name"), rs.getBoolean("is_archived")
+                            rs.getString("name"),
+                            rs.getInt("year"),
+                            rs.getInt("artist_id"),
+                            rs.getString("artist_name")
                     ));
                 }
             }
@@ -159,26 +183,28 @@ public class AlbumRepositoryImpl implements AlbumRepository {
         return albums;
     }
 
+    // Sa AlbumRepositoryImpl (JDBC)
     @Override
     public Album findById(int id) {
-
-        String query = "SELECT a.id,a.name,a.year,a.artist_id,ar.name AS artist_name,a.is_archived FROM albums a JOIN artists ar ON a.artist_id=ar.id WHERE a.id=? AND a.is_archived=0";
-
+        String sql = "SELECT * FROM albums WHERE id = ?"; // i-adjust ayon sa table/column names mo
         try (Connection conn = dbConnection.connect();
-             PreparedStatement prep = conn.prepareStatement(query)){
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            prep.setInt(1, id);
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Album album = new Album();
+                    album.setId(rs.getInt("id"));
+                    album.setName(rs.getString("name"));
+                    album.setYear(rs.getInt("year"));
+                    album.setArtistId(rs.getInt("artist_id"));
 
-
-            try (ResultSet res = prep.executeQuery()) {
-                if (res.next()) {
-                    return new Album(res.getInt("id"),res.getString("name"),res.getInt("year"),res.getInt("artist_id"),res.getString("artist_name"),res.getBoolean("is_archived"));
+                    return album;
                 }
             }
-        } catch (Exception e) {
-            System.out.println("Repository Error(findyById): " + e.getMessage());
+        } catch (SQLException e) {
+            System.out.println("Error finding album by ID: " + e.getMessage());
         }
-
         return null;
     }
 }

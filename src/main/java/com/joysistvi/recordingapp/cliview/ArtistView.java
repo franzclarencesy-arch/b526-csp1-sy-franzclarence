@@ -5,6 +5,7 @@ import com.joysistvi.recordingapp.service.ArtistService;
 import java.util.List;
 import java.util.Scanner;
 
+
 public class ArtistView {
     private final ArtistService artistService;
     private final Scanner scanner;
@@ -65,6 +66,7 @@ public class ArtistView {
             }
         }
     }
+
 
     public void displayAllArtists() {
         printArtistTable("\n----- Active Artists -----", artistService.getAllActiveArtists(), "No active artists found.");
@@ -171,6 +173,8 @@ public class ArtistView {
                 matches, "No matching active artists found.");
     }
 
+
+    // Helper Methods
     private void printArtistTable(String header, List<Artist> artists, String emptyMessage) {
         String border = "+------+---------------------------+";
 

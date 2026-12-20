@@ -9,9 +9,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// IS-A Relationship
+// HAS-A Relationship
 public class ArtistRepositoryImpl implements ArtistRepository {
+
+    // Composition
     private final DbConnection dbConnection;
 
+    // Constructor Injection
     public ArtistRepositoryImpl(DbConnection dbConnection) {
         this.dbConnection = dbConnection;
     }
